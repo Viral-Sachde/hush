@@ -75,21 +75,23 @@
   </ul>
 </div></section>
 
-<section class="paper" id="speed"><div class="wrap">
-  <div class="head"><h2>Blurred before<br>it’s drawn.</h2><p>Hush is plain CSS that your browser applies as the page starts to load. There is no moment when your chats show and then hide.</p></div>
-  <ol class="stairs">
-    <li><i class="pin"></i><div class="scr"></div><h3>You open the page</h3><p>Nothing is on screen yet.</p></li>
-    <li><i class="pin"></i><div class="scr css"><b>blur</b></div><h3>The blur goes in</h3><p>The browser adds Hush’s CSS first.</p></li>
-    <li><i class="pin"></i><div class="scr rows"><s></s><s></s><s></s></div><h3>The page appears</h3><p>Everything private is already soft.</p></li>
-    <li><i class="pin"></i><div class="scr rows full"><s></s><s></s><s></s><s></s><s></s></div><h3>Your chats arrive</h3><p>New messages land blurred too.</p></li>
-  </ol>
-  <dl class="nums">
-    <div><dt>5 ms</dt><dd>to switch the blur in Firefox</dd></div>
-    <div><dt>23 ms</dt><dd>to switch the blur in Chrome</dd></div>
-    <div><dt>0</dt><dd>lines of code that read your messages</dd></div>
-  </dl>
-  <p class="fine">Timed on our own test page with about 100 messages, on one Mac. Yours will differ.</p>
+<section class="paper map" id="who"><div class="wrap">
+  <svg id="plume" aria-hidden="true"></svg>
+  <h2>Who else can<br>read this?</h2>
+  <p class="mono key">Each pin is a person. The taller it stands, the longer they looked. Green is their line of sight.</p>
+  <figure><canvas id="pixels" role="img" aria-label="Pixel print of a statue with a finger to its lips"></canvas><figcaption class="mono">An imagined office on an ordinary day. The orange dot is your screen, with a chat open.</figcaption></figure>
+  <div class="flip"><label class="line"><span id="flipText">Hush is off</span><input class="sw" type="checkbox" role="switch" id="flip" aria-label="Hush"></label><p id="flipNote" aria-live="polite">All nine can read your chat.</p></div>
+  <div class="day"><p id="who-now" aria-live="polite"></p><div id="pins" role="group" aria-label="The nine people, by time of day"></div><div class="ends mono"><span>9:00</span><span>17:30</span></div></div>
 </div></section>
+
+<section class="rush" id="speed">
+  <canvas id="print" role="img" aria-label="Green dotted lettering that reads: what does it say?"></canvas>
+  <canvas id="rings" role="img" aria-label="Engraving of a statue with a finger to its lips"></canvas>
+  <h2>Blurred before<br>it’s drawn.</h2>
+  <p class="mono cap2">The blur goes in before the page is drawn. Your chats never flash up first, and new messages land already soft.</p>
+  <p class="mono speed">5 ms in Firefox.<br>23 ms in Chrome.</p>
+  <p class="last">That is how long it takes to switch the blur on or off. We timed it on our own test page with about 100 messages, on one Mac.</p>
+</section>
 
 <section class="alarm" id="panic"><div class="wrap">
   <h2>Someone’s <br>coming.</h2>

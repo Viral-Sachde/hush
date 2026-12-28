@@ -214,6 +214,7 @@ const face = (x, y) => {
 };
 const bayer = (x, y) => { let v = 0; for (let i = 0; i < 3; i++) { const a = x >> i & 1, b = y >> i & 1; v = v * 4 + ((a ^ b) * 2 + b); } return (v + .5) / 64; };
 function art() {
+  drawMap(); person(); print(); if (grey) pixels(); ringGl?.draw();
   let [g, w, h] = fit('portrait'); g.fillStyle = '#141513';
   const st = Math.max(5.5, w / 74), co = Math.cos(.5), si = Math.sin(.5), R = Math.hypot(w, h) / st;
   for (let i = -R; i < R; i++) for (let j = -R; j < R; j++) {
@@ -231,6 +232,128 @@ function art() {
     if (y > b) v = .97 - .4 * S(.0, .25, y - b) * S(.7, .2, x);
     if (v > bayer(i, j)) g.fillRect(i * q, j * q, q - .7, q - .7);
   }
+}
+
+// Sightline map: stepped contours of who can read the screen.
+const people = [
+  ['9:05', 1, .93, .5, 'Someone asking where the milk went.'], ['9:50', 3, .74, -.55, 'The new starter, on a tour of the floor.'], ['10:40', 2, .56, .15, 'A colleague returning your stapler.'],
+  ['11:20', 9, .27, -.2, 'Your manager. Just passing.'], ['12:30', 4, .47, .62, 'Whoever sits behind you, eating crisps.'], ['13:45', 2, .86, -.12, 'A man here to fix the printer.'],
+  ['14:55', 6, .38, -.6, 'Your manager again.'], ['15:40', 3, .66, .72, 'Two desks over, resting their eyes on you.'], ['17:10', 7, .15, .1, 'Someone leaning in to say goodnight.'],
+];
+const NS = 'http://www.w3.org/2000/svg', plume = $('plume'), pinBox = $('pins');
+const mins = t => { const [h, m] = t.split(':'); return h * 60 + +m; };
+let reach = 1, chosen = 3, mapRaf = 0;
+function drawMap() {
+  const w = plume.clientWidth, h = plume.clientHeight, slim = w <= 900, g = slim ? 14 : Math.round(w / 60), nx = Math.ceil(w / g), ny = Math.ceil(h / g);
+  const X0 = Math.round(w * (slim ? .12 : .15) / g) * g, Y0 = Math.round(h * (slim ? .69 : .755) / g) * g, Y1 = h * (slim ? .43 : .29);
+  const mid = t => Y0 - (Y0 - Y1) * t ** 1.35, wide = t => h * (slim ? .02 + .085 * t ** .75 : .03 + .165 * t ** .8);
+  const level = (i, j) => {
+    const x = (i + .5) * g, y = (j + .5) * g, t = (x - X0) / (w - X0);
+    if (Math.hypot(x - X0, y - Y0) < g * 1.7) return 3;
+    if (t < 0) return 0;
+    const v = Math.abs(y - mid(t)) / wide(t) + .1 * Math.sin(x / g * .45 + y / g * .3) + .06 * Math.sin(x / g * 1.1);
+    return t > reach * 1.06 || v > 1 ? 0 : v < .4 && t < .3 * reach ? 3 : v < .62 && t < reach ? 2 : 1;
+  };
+  const L = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => level(i, j)));
+  const fills = ['', '', '', ''], at = (i, j) => L[j]?.[i] ?? 0; let edge = '';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const l = at(i, j);
+    if (l) { let e = i; while (at(e + 1, j) === l && e < nx) e++; if (at(i - 1, j) !== l) fills[l] += `M${i * g} ${j * g}h${(e - i + 1) * g}v${g}H${i * g}z`; }
+    if (l !== at(i + 1, j) && i < nx - 1) edge += `M${(i + 1) * g} ${j * g}v${g}`;
+    if (l !== at(i, j + 1)) edge += `M${i * g} ${(j + 1) * g}h${g}`;
+  }
+  const snap = v => Math.round(v / g) * g, spotOf = ([, , t, l]) => [snap(X0 + t * (w - X0)), snap(mid(t) + l * wide(t) * .9)];
+  let out = ['#cbdae8', '#789fd6', '#1c4db0'].map((c, i) => `<path d="${fills[i + 1]}" fill="${c}"/>`).join('') + `<path d="${edge}" fill="none" stroke="#141513" stroke-width="1.6"/>`;
+  // Lines of sight walk back to the screen a square at a time.
+  people.forEach((p, n) => {
+    if (n % 2 === 0 && n !== chosen || p[2] > reach) return;
+    let [x, y] = spotOf(p), d = `M${x} ${y}`, marks = '', c = 0; const l = p[3];
+    while (x > X0 + g) {
+      const t = (x - g - X0) / (w - X0), ty = snap(mid(Math.max(0, t)) + l * wide(Math.max(0, t)) * .9);
+      x -= g; d += `H${x}`; if (++c % 4 === 2) marks += `M${x + g * .9} ${y - g * .42}v${g * .84}l${-g * .85} ${-g * .42}z`;
+      if (ty !== y) { const down = ty > y; if (c % 4 === 0 && down) marks += `M${x - g * .42} ${y + g * .1}h${g * .84}l${-g * .42} ${g * .85}z`; y = ty; d += `V${y}`; }
+    }
+    out += `<path d="${d}L${X0} ${Y0}" fill="none" stroke="#141513" stroke-width="${n === chosen ? 3.4 : 2}"/><path d="${marks}" fill="#1b8f4c"/>`;
+  });
+  people.forEach((p, n) => {
+    const [x, y] = spotOf(p), seen = p[2] <= reach, r = g * .36;
+    out += `<path d="M${x} ${y}v${-g * (.7 + p[1] * .24)}" stroke="#141513" stroke-width="3" ${seen ? '' : 'opacity=".35"'}/><circle cx="${x}" cy="${y}" r="${r}" fill="${n === chosen ? '#ee6a3c' : seen ? '#141513' : '#fbfaf5'}" stroke="#141513" stroke-width="${n === chosen ? 5 : 2}"/>`;
+  });
+  out += `<circle cx="${X0}" cy="${Y0}" r="${g * 1.15}" fill="#141513"/><circle class="you" cx="${X0}" cy="${Y0}" r="${g * .52}"/>`;
+  plume.setAttribute('viewBox', `0 0 ${w} ${h}`); plume.innerHTML = out;
+}
+people.forEach(([time, s], n) => {
+  const b = el('button', { type: 'button' }); b.style.setProperty('--x', 2 + (mins(time) - 540) / 510 * 96 + '%'); b.style.setProperty('--h', 1.5 + s * .44 + 'rem');
+  b.setAttribute('aria-label', 'Person at ' + time); const pickPin = () => { chosen = n; person(); drawMap(); };
+  b.addEventListener('click', pickPin); b.addEventListener('pointerenter', pickPin); b.addEventListener('focus', pickPin); pinBox.append(b);
+});
+const person = () => {
+  const [time, s, , , text] = people[chosen]; [...pinBox.children].forEach((b, n) => b.setAttribute('aria-pressed', n === chosen));
+  $('who-now').textContent = `${time}. ${text} ` + ($('flip').checked ? 'Saw a blur.' : `Looked for ${s} second${s > 1 ? 's' : ''}.`);
+};
+$('flip').addEventListener('change', e => {
+  const goal = e.target.checked ? 0 : 1, from = reach, t0 = performance.now();
+  $('flipText').textContent = goal ? 'Hush is off' : 'Hush is on'; $('flipNote').textContent = goal ? 'All nine can read your chat.' : 'All nine see a blur. You point at a message and read it.'; person();
+  cancelAnimationFrame(mapRaf);
+  const run = now => { const k = still.matches ? 1 : Math.min(1, (now - t0) / 650); reach = from + (goal - from) * (1 - (1 - k) ** 3); drawMap(); if (k < 1) mapRaf = requestAnimationFrame(run); };
+  mapRaf = requestAnimationFrame(run);
+});
+
+// The statue, printed two ways from one picture.
+const statue = new Image(); let grey = null;
+const lumAt = (x, y) => grey ? grey[((Math.min(899, Math.max(0, y)) | 0) * 840 + (Math.min(839, Math.max(0, x)) | 0)) * 4] / 255 : 1;
+function pixels() {
+  const [g, w] = fit('pixels'), N = 52, q = w / N; g.fillStyle = '#d5e0ec'; g.fillRect(0, 0, w, w); g.fillStyle = '#1c4db0';
+  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let s = 0; for (let k = 0; k < 16; k++) s += lumAt(105 + (i + k % 4 / 4) * 12.6, 95 + (j + (k >> 2) / 4) * 12.6);
+    if ((1 - s / 16) ** .85 > .13 + .62 * (B[j % 4 * 4 + i % 4] + .5) / 16) g.fillRect(i * q, j * q, q * .9, q * .9);
+  }
+}
+const ringGl = (() => {
+  const c = $('rings'), gl = c.getContext('webgl2', { preserveDrawingBuffer: true }); if (!gl) return null;
+  const prog = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; uniform vec2 size, eye; uniform sampler2D pic; out vec4 o;
+void main(){ vec2 u=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size, p=u*vec2(840.,900.);
+ float v=1.-texture(pic,u).r, gap=max(8.6,840./size.x*5.5);
+ float r=length(p-eye)/gap+.1*sin(p.x*.05+sin(p.y*.04)*2.), d=clamp(v*1.35,.13,.92), w=fwidth(r);
+ float k=smoothstep(d*.5+w*.6,d*.5-w*.6,abs(fract(r)-.5));
+ o=vec4(mix(vec3(.945,.945,.92),vec3(.11,.30,.69),k),1.); }`]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(prog, h); }
+  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null; gl.useProgram(prog);
+  const at = [462, 505], goal = [462, 505], uS = gl.getUniformLocation(prog, 'size'), uE = gl.getUniformLocation(prog, 'eye'); let id = 0;
+  const draw = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } gl.viewport(0, 0, w, h); gl.uniform2f(uS, w, h); gl.uniform2f(uE, ...at); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const step = () => { id = 0; const dx = goal[0] - at[0], dy = goal[1] - at[1], e = still.matches ? 1 : .09; at[0] += dx * e; at[1] += dy * e; draw(); if (Math.abs(dx) + Math.abs(dy) > .4) id = requestAnimationFrame(step); };
+  const aimAt = (x, y) => { goal[0] = x; goal[1] = y; id ||= requestAnimationFrame(step); };
+  c.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(); aimAt((e.clientX - b.x) / b.width * 840, (e.clientY - b.y) / b.height * 900); });
+  c.addEventListener('pointerleave', () => aimAt(462, 505));
+  return { draw, load() { gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, statue); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); draw(); } };
+})();
+statue.onload = () => { const c = make(); c.width = 840; c.height = 900; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(statue, 0, 0, 840, 900); grey = g.getImageData(0, 0, 840, 900).data; pixels(); ringGl?.load(); };
+statue.src = 'bust.webp';
+
+// Lettering that breaks up into streams of dots.
+function print() {
+  const [g, w, h] = fit('print'), size = Math.min(h * .43, w * .3), green = '#1a8a48';
+  const m = make(); m.width = Math.ceil(w * 2); m.height = Math.ceil(h * 2); const t = m.getContext('2d', { willReadFrequently: true }); t.scale(2, 2);
+  t.font = `600 ${size}px "Hanken Grotesk", sans-serif`; t.letterSpacing = -size * .045 + 'px'; t.textBaseline = 'alphabetic';
+  t.fillText('What does', w * .07, h * .4); t.fillText('it say?', w * .07, h * .4 + size * .98);
+  const D = t.getImageData(0, 0, m.width, m.height).data, ink = (x, y) => x >= 0 && y >= 0 && x < w && y < h && D[((y * 2 | 0) * m.width + (x * 2 | 0)) * 4 + 3] > 120;
+  // Solid at the top left, dissolving toward the bottom right.
+  const solid = (x, y) => .92 - .62 * x / w - .5 * (y / h) ** 1.5 + .13 * Math.sin(x / w * 11 + y / h * 5) + .09 * Math.sin(y / h * 23 - x / w * 9);
+  g.fillStyle = green; const q = .5;
+  for (let y = 0; y < h; y += q) for (let x = 0; x < w; x += q) if (ink(x, y) && solid(x, y) > .3 + .05 * Math.sin(x * 1.7 + y * 2.3)) g.fillRect(x, y, q + .15, q + .15);
+  let seed = 11; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  for (let i = 0; i < 210; i++) {
+    let x = -20 + rnd() * w * .5, y = h * (.1 + rnd() * 1.15), f = .8 + rnd() * .5;
+    for (let s = 0; s < 420 && x < w + 10; s++) {
+      const a = -.42 + .75 * Math.sin(x / w * 5.2 + y / h * 2.4 + 1) * .7 + .12 * Math.sin(i), hit = ink(x, y), so = solid(x, y);
+      if (hit ? so <= .34 : so < .36) dot(x, y, hit ? 3.1 * f : 1.25 * f);
+      const v = hit ? 5.6 : 7.4; x += Math.cos(a) * v; y += Math.sin(a) * v;
+    }
+  }
+  for (let y = 4; y < h; y += 7.2) for (let x = 4; x < w; x += 7.2) { const px = x + 2.2 * Math.sin(y * .09), py = y + 5 * Math.sin(x * .021 + 1); if (ink(px, py) && solid(px, py) <= .36) dot(px, py, 2.1 + .9 * Math.sin(x * .05 + y * .03)); }
 }
 
 // The draft types itself while its poster is on screen.
