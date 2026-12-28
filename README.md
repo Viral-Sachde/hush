@@ -92,6 +92,27 @@ The landing page is plain HTML, CSS and JavaScript in `site/`, with no build ste
 
 Hush makes no network requests and does not read, store or send page content. See [PRIVACY.md](PRIVACY.md).
 
+## Releasing a new version
+
+No ceremony, just six steps. The example is 0.1.1.
+
+1. Change the version in `Cargo.toml` and `site/api/download.js`. They must match.
+2. Build and zip:
+
+   ```sh
+   cargo run --release
+   rm -rf rel && mkdir -p rel/hush-chrome
+   cp -R dist/chrome/. LICENSE rel/hush-chrome/
+   (cd rel && zip -r hush-chrome-0.1.1.zip hush-chrome)
+   (cd dist/firefox && zip -r ../../rel/hush-firefox-0.1.1.zip .)
+   zip -j rel/hush-firefox-0.1.1.zip LICENSE
+   ```
+
+3. Try both zips on WhatsApp Web. Yes, both.
+4. Commit and push the version change.
+5. Publish a GitHub release tagged `v0.1.1` with both zips attached. Keep the file names as they are, because the download buttons look for them.
+6. Deploy the site last: `cd site && vercel deploy --prod`. Do it before step 5 and the download buttons point at nothing.
+
 ## License
 
 [MIT](LICENSE). Hush is not affiliated with, or endorsed by, WhatsApp or Meta.
