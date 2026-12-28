@@ -47,13 +47,13 @@ function build() {
       x += cw * 3; n++;
     }
   }
-  // Blur once, by filter where canvas has it and by shrinking where it does not.
+  // Blur once, by filter where canvas has it and by averaging shifted copies where it does not (Safari).
   soft = make(); soft.width = field.width; soft.height = field.height;
-  const g = soft.getContext('2d');
-  if ('filter' in g) { g.filter = `blur(${size * .2 * D}px)`; g.drawImage(sharp, 0, 0); }
+  const g = soft.getContext('2d'), sd = size * .2 * D;
+  if ('filter' in g) { g.filter = `blur(${sd}px)`; g.drawImage(sharp, 0, 0); }
   else {
-    const s = make(), k = size * .28 * D; s.width = field.width / k; s.height = field.height / k;
-    s.getContext('2d').drawImage(sharp, 0, 0, s.width, s.height); g.drawImage(s, 0, 0, soft.width, soft.height);
+    const N = 40; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 / N;
+    for (let i = 0; i < N; i++) { const r = sd * Math.sqrt(-2 * Math.log(1 - (i + .5) / N)), a = i * 2.39996; g.drawImage(sharp, r * Math.cos(a), r * Math.sin(a)); }
   }
   home = phone ? { x: W * .6, y: H * .79, r: W * .34 } : { x: W * .73, y: H * .57, r: Math.min(W * .2, 330) };
   spot = { ...home }; paint();
