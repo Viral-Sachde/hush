@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<title>Hush</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="../icons/icon.svg" width="26" height="26" alt="">
+  <h1 aria-label="Hush"><span aria-hidden="true"><i>H</i><i>u</i><i>s</i><i>h</i></span></h1>
+  <p id="status" role="status"></p>
+</header>
+
+<main>
+  <label class="master" for="on">
+    <span class="text"><strong>Blur private content</strong>
+      <span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>X</kbd></span></span>
+    <input class="switch big" id="on" type="checkbox" role="switch" aria-label="Blur private content" aria-keyshortcuts="Alt+Shift+X" checked>
+  </label>
+
+  <div class="preview" id="preview" aria-hidden="true">
+    <div class="row">
+      <span class="face" data-rule="photos">M</span>
+      <span class="lines">
+        <b data-rule="names">Maya Lindqvist</b>
+        <span data-rule="previews">The keys are under the blue pot</span>
+      </span>
+      <time>9:41</time>
+    </div>
+    <div class="bubble">
+      <span class="pic" data-rule="media"></span>
+      <span data-rule="messages">Don't tell Sam, it's a surprise party!</span>
+    </div>
+    <div class="draft"><span data-rule="composer">I'll bring the cake</span></div>
+  </div>
+
+  <div class="slider">
+    <label for="blur">Blur strength</label>
+    <output id="blurOut" for="blur">8 px</output>
+    <input id="blur" type="range" min="2" max="20" step="1" value="8">
+  </div>
+
+  <section id="here" hidden>
+    <label class="line" for="hereOn">
+      <span id="hereText"></span>
+      <input class="switch" id="hereOn" type="checkbox" role="switch">
+    </label>
+    <p id="hereHint">Your browser will ask to give Hush access to this site only.</p>
+  </section>
+
+  <div id="sites"></div>
+
+  <label class="line" for="peek">
+    <span>Reveal on hover</span>
+    <input class="switch" id="peek" type="checkbox" role="switch" checked>
+  </label>
+
+  <button id="panic" type="button" aria-keyshortcuts="Alt+Shift+Z">
+    <span id="panicText">Blur the whole page</span>
+    <span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>Z</kbd></span>
+  </button>
+</main>
+
+<footer>Settings stay on this device. Open source.</footer>
+<script src="../sites.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

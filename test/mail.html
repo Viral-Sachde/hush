@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mail fixture (invented data)</title><link rel="icon" href="data:,">
+<style>body{font:14px/1.5 system-ui;margin:20px;color:#222}td{padding:6px 14px;border-bottom:1px solid #ddd}.g{font-size:22px;font-weight:700;background:linear-gradient(90deg,#c33,#33c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.b{width:90px;height:50px}.s{text-shadow:none!important;color:#060!important}</style></head>
+<body>
+<div id="bare">Bare text <b id="bold">bold part</b> tail</div>
+<div class="g" id="gradient">Gradient secret</div>
+<table><tr id="mailrow"><td><span id="from">Bank of Nowhere</span></td><td><div id="subject">Your statement <i>is ready</i></div></td></tr><tr><td>Plain cell</td><td style="color:#fff!important;background:#345">White on dark</td></tr></table>
+<p id="para">A paragraph with <a href="#">a link</a> and <em>emphasis</em>.</p>
+<p class="s">Site forces its own shadow</p>
+<input id="field" value="typed secret"> <input placeholder="placeholder"> <textarea>draft secret</textarea>
+<button id="btn">Archive</button>
+<svg width="140" height="24" id="chart"><text y="16">svg secret</text></svg>
+<canvas id="canvas" width="140" height="30"></canvas>
+<img id="photo" class="b" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='50'%3E%3Crect width='90' height='50' fill='%23c0644b'/%3E%3Ccircle cx='45' cy='25' r='14' fill='white'/%3E%3C/svg%3E">
+<div id="bg" class="b" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='50'%3E%3Crect width='45' height='50' fill='%23396'/%3E%3C/svg%3E&quot;)"></div>
+<div id="host"></div>
+<iframe id="frame" width="300" height="50" srcdoc="<p id='inner'>Same origin frame secret</p>"></iframe>
+<script>
+const c = canvas.getContext("2d"); c.font = "16px sans-serif"; c.fillText("canvas secret", 4, 20);
+host.attachShadow({ mode: "open" }).innerHTML = "<div id='shadow'>Shadow secret</div>";
+window.textHidden = (el) => { const s = getComputedStyle(el); return /^rgba\(0, 0, 0, 0(\.00\d*)?\)$/.test(s.webkitTextFillColor) && s.textShadow !== "none" && !/text/.test(s.backgroundClip); };
+window.unhidden = (doc = document) => { const out = [], w = doc.createTreeWalker(doc.body, 4); while (w.nextNode()) { const p = w.currentNode.parentElement; if (w.currentNode.data.trim() && !p.closest("script,style,svg") && !textHidden(p)) out.push(w.currentNode.data.trim()); } return out; };
+</script></body></html>

@@ -1,0 +1,28 @@
+# Used on every site the user switches on from the popup. It knows nothing about the page.
+id = "any"
+name = "this site"
+generic = true
+
+[[rules]]
+id = "text"
+label = "Text"
+# "ink" hides letters with a blurred text shadow. Unlike a filter it covers bare text in any
+# element, never doubles up, inherits into shadow DOM and does not disturb page layout.
+paint = "ink"
+select = ["body", "body *"]
+# Hovering one of these shows all of it. Anything else shows only its own text.
+reveal = "p, h1, h2, h3, h4, h5, h6, a, span, b, strong, em, button, label, pre, blockquote, dt, dd, figcaption, summary, input, textarea, select, [contenteditable='true']"
+
+[[rules]]
+id = "drawn"
+label = "Charts and drawn text"
+select = ["body canvas", "body svg:has(text)"]
+
+[[rules]]
+id = "media"
+label = "Pictures and video"
+select = [
+  "body :is(img, video, embed, object)",
+  "body svg:has(image):not(:has(text))",
+  "body [style*='background-image']:not(:has(*), img, video, canvas)",
+]

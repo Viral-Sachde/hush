@@ -1,0 +1,99 @@
+# WhatsApp Web. Prefer data-testid, ids and roles: hashed class names change every release.
+# Selectors must target the content itself, not chat rows: a filter on rows breaks scrolling.
+# When a part is not recognised, blur more rather than less.
+# Never let two rules blur an element and its ancestor: the blur doubles and hover stops working.
+id = "whatsapp"
+name = "WhatsApp"
+hosts = ["web.whatsapp.com"]
+
+# Reusable pieces, written as @name in selectors. A var may use vars from any line.
+# CSS forbids :has() inside :has(), so anything used there must not contain :has() itself.
+[vars]
+emoji = "img:is(.emoji, [data-plain-text], [data-emoji], [data-testid*='emoji'])"
+picture = ":is(img:not(@emoji), svg:has(image, foreignObject), [style*='background-image'])"
+visual = "img:not(@emoji), video, canvas, svg image, svg foreignObject, [style*='background-image']"
+row = ":is([data-testid='cell-frame-container'], #pane-side [role='row'], #pane-side [role='listitem'], [role='dialog'] [role='listitem']):not([data-testid='chatlist-panel-archived-button'] *)"
+title = "[data-testid='cell-frame-title']"
+second = "[data-testid='cell-frame-secondary']"
+bubble = "[data-testid='msg-container']"
+author = "[data-testid='author']"
+quote = "[data-testid='quoted-message']"
+sender = "[data-testid='group-chat-profile-picture']"
+files = ":is([data-testid*='document'], [data-testid*='vcard'], [data-testid*='contact-card'], [data-testid*='link-preview'], [data-testid='url-element'], [data-testid='audio-player'])"
+text = ":is(.selectable-text, [data-testid~='selectable-text'], .copyable-text, [dir], [title]):not(button, [role='button'], :has(@visual, @files, @quote, @author))"
+drawer = ":is([data-testid='drawer-right'], [data-testid='chat-info-drawer'])"
+thumb = ":is([data-testid='link-gallery-msg'], [data-testid='image-thumb'], [data-testid='video-thumb'], [data-testid='document-thumb'], [data-testid='media-canvas'])"
+headmark = "[dir='auto'], [title]:not(button, [role='button']), .selectable-text, [data-testid*='chat-title'], [data-testid='chat-subtitle']"
+headname = ":is(@headmark):not(button, [role='button'], [data-icon], :has(@visual, svg))"
+typing = ":is([data-testid='conversation-compose-box-input'], [data-testid='edit-message-composer'], [data-testid='media-caption-input-container'], [data-testid='search-input'], [data-testid='compose-box']:not(:has(button)), #main footer [contenteditable='true'], #side [contenteditable='true'], #side [role='textbox'], #side input:not([type='checkbox'], [type='radio']))"
+
+# An element holding only text and emoji, whatever it is called.
+leaf = ":not(:has(:not(@emoji))):not(img, video, canvas, svg, svg *, button, input, [data-icon], [data-icon] *, @picture, @picture *)"
+time = "[data-testid='cell-frame-primary-detail']"
+
+[[rules]]
+id = "messages"
+label = "Messages"
+select = [
+  "@bubble @quote",
+  "@bubble @text:not(@text *, @quote *, @files, @files *, @author, @author *, @sender *, [data-testid='msg-meta'], [data-testid='msg-meta'] *)",
+  # "Ann added Bob" and other lines without a bubble. Date chips look the same and blur too.
+  "#main [role='row']:not(:has(@bubble), @row, [role='row'] *) > *",
+  "#main :is(.message-in, .message-out):not(:has(@bubble), [role='row'] *) .copyable-text:not(.copyable-text *)",
+  "#main footer [data-testid*='quote']:not([data-testid*='quote'] *, @typing *)",
+  "[data-testid='status-caption-text']",
+]
+
+[[rules]]
+id = "previews"
+label = "Chat previews"
+select = [
+  "@second",
+  "@row:not(:has(@title)) [title]:not([title] *, @second, @second *)",
+]
+
+[[rules]]
+id = "names"
+label = "Names"
+select = [
+  "@title:not([data-testid='chatlist-panel-archived-button'] *)",
+  # Without a marked title, name and preview look alike, so both rules cover both.
+  "@row:not(:has(@title)) [title]:not([title] *, @second, @second *)",
+  # Any other text in a chat row, such as the community name above a group. Only the time stays clear.
+  "@row:has(@title) @leaf:not(@title, @title *, @second, @second *, @time, @time *, ._am_2 *, [data-testid='chatlist-panel-archived-button'] *)",
+  "@row ._am_2:not(:has(@title, @second, @time))",
+  "@author:not(@quote *)",
+  "#main header @headname:not(@headname *)",
+  "#main header:not(:has(@headmark)) span:not(span *, :has(@visual, svg), [data-icon])",
+  "@drawer :is(.selectable-text, [data-testid~='contact-info-subtitle'], [title], [dir='auto']):not(button, [role='button'], :has(@visual)):not(:is(.selectable-text, [data-testid~='contact-info-subtitle'], [title], [dir='auto']):not(button, [role='button'], :has(@visual)) *, @row *, @bubble *, @thumb *)",
+  "[data-testid='status-player-contact-name']",
+]
+
+[[rules]]
+id = "photos"
+label = "Profile photos"
+select = [
+  "@row @picture:not(@picture *, @title *, @second *)",
+  "#main header @picture:not(@picture *, @headname *)",
+  # Your own photo in the side rail.
+  ":is([data-testid^='navbar-item'], nav, #app header) @picture:not(@picture *, #main *, @row *, @drawer *, @bubble *)",
+  "#main [role='row'] @picture:not(@picture *, @bubble *, @row *, [role='row']:not(:has(@bubble)) *)",
+  "@bubble @sender",
+  "@drawer @picture:not(@picture *, @row *, @bubble *, @thumb *, [dir='auto'] *, .selectable-text *)",
+]
+
+[[rules]]
+id = "media"
+label = "Photos, video and files"
+select = [
+  "@bubble @files:not(@files *, @quote *)",
+  "@bubble :is(@picture, video, canvas):not(@picture *, @quote *, @files, @files *, @text *, @sender, @sender *)",
+  "@drawer @thumb:not(@thumb *, @bubble *, @row *)",
+  "[data-testid='media-viewer-modal'] :is(@picture, video, canvas):not(@picture *, @row *, @bubble *, @drawer *)",
+  "[data-testid='status-thumbnail']:not(@row *)",
+]
+
+[[rules]]
+id = "composer"
+label = "What you type"
+select = ["@typing:not(@typing *)"]

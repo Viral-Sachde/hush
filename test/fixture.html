@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhatsApp fixture (invented data)</title>
+<link rel="icon" href="data:,">
+<!-- data-p="rule ids" marks private parts and the rules that cover them. data-ok marks parts that must stay readable. -->
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #111b21; background: #f0f2f5; }
+#app { display: flex; height: 100vh; }
+#side, #drawer { width: 300px; background: #fff; overflow: auto; } #drawer { width: 260px; padding: 8px; }
+.cell { display: flex; gap: 10px; padding: 8px 12px; } .cell > div:last-child { flex: 1; min-width: 0; }
+.av { width: 40px; height: 40px; border-radius: 50%; display: block; flex: none; }
+#main { flex: 1; display: flex; flex-direction: column; background: #efeae2; min-width: 0; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #f0f2f5; }
+#log { flex: 1; overflow: auto; padding: 12px 24px; } #log [role=row] { display: flex; gap: 8px; margin-bottom: 8px; }
+.message-out { margin-left: auto; } [data-testid=msg-container] { background: #fff; border-radius: 8px; padding: 6px 10px; }
+.message-out [data-testid=msg-container] { background: #d9fdd3; } .pic { width: 90px; height: 50px; display: block; }
+.emoji { width: 16px; height: 16px; } [contenteditable] { background: #fff; padding: 8px; min-width: 120px; }
+#dialog, #viewer { position: fixed; bottom: 60px; right: 280px; background: #fff; padding: 6px; border: 1px solid #ccc; }
+#viewer { right: 480px; }
+</style>
+<script>
+// Samples every frame for private parts that can be read.
+window.leaks = new Set(); window.frames = 0; window.watch = true;
+window.blurOf = (el) => {
+  let hits = [];
+  for (let n = el; n?.nodeType === 1; n = n.parentElement) {
+    const m = /blur\(([\d.]+)px\)/.exec(getComputedStyle(n).filter);
+    if (m && +m[1] > 0) hits.push(+m[1]);
+  }
+  return hits;
+};
+(function sample() {
+  frames++;
+  if (watch) for (const el of document.querySelectorAll("[data-p]")) if (!blurOf(el).length) leaks.add(el.dataset.p + ": " + (el.textContent.trim() || el.tagName).slice(0, 40));
+  requestAnimationFrame(sample);
+})();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SRC = (c) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23${c}'/%3E%3Ccircle cx='40' cy='32' r='14' fill='white'/%3E%3C/svg%3E`;
+const av = (c) => `<img class="av" alt="" data-p="photos" src="${SRC(c)}">`;
+const svgAv = `<svg class="av" data-p="photos" viewBox="0 0 40 40"><image href="${SRC("a55")}" width="40" height="40"/></svg>`;
+const emoji = `<img class="emoji" alt="x" data-plain-text="x" src="${SRC("fc0")}">`;
+const cell = (name, prev, pic) => `<div class="cell" data-testid="cell-frame-container"><div>${pic}</div><div>
+  <div data-testid="cell-frame-title"><span dir="auto" title="${name}" data-p="names">${name} ${emoji}</span></div>
+  <div data-testid="cell-frame-secondary"><span title="${prev}" data-p="previews">${prev} ${emoji}</span></div></div></div>`;
+const text = (t) => `<div class="copyable-text" data-pre-plain-text="[x]"><span dir="ltr" class="selectable-text copyable-text"><span data-p="messages">${t}</span></span></div>`;
+const msg = (inner, dir = "in", beside = "") => `<div role="row">${beside}<div class="message-${dir}"><div data-testid="msg-container">${inner}<div data-testid="msg-meta"><span dir="auto" data-ok>09:38</span></div></div></div></div>`;
+const author = `<div data-testid="author"><span dir="auto" data-p="names">Orla Fenwick</span></div>`;
+const quote = `<div data-testid="quoted-message"><span dir="auto" data-p="messages">Orla Fenwick</span><img class="pic" alt="" data-p="messages" src="${SRC("567")}"><span dir="ltr" class="selectable-text" data-p="messages">The kayak is in the wrong shed.</span></div>`;
+document.getElementById("app").innerHTML = `
+<header id="rail"><button data-testid="navbar-item-profile-photo">${av("582")}</button><button><span data-ok>Settings</span></button></header>
+<div id="side">
+  <header><button title="New chat" data-ok>New chat</button></header>
+  <button data-testid="chatlist-panel-archived-button"><div data-testid="cell-frame-container"><div data-testid="cell-frame-title"><span dir="auto" data-ok>Archived</span></div></div></button>
+  <div contenteditable="true" role="textbox" data-testid="search-input"><p data-p="composer">typed search</p></div>
+  <input type="text" value="typed search" data-p="composer">
+  <div id="pane-side"><div role="grid">
+    <div role="row">${cell("Orla Fenwick", "Did the kayak turn up?", av("c0644b"))}</div>
+    <div role="listitem"><div role="row">${cell("Pottery Group", "Bram: glaze is drying", svgAv)}</div></div>
+    <div role="listitem"><div role="row"><div class="cell" data-testid="cell-frame-container"><div data-testid="cell-frame-icon">${av("36c")}<span data-icon="default-group"><svg width="10" height="10"><title>g</title></svg></span></div><div>
+      <div style="display:flex;justify-content:space-between"><div data-p="names">Harbour Club ${emoji}</div><div data-testid="cell-frame-primary-detail"><span data-ok>3:29 pm</span></div></div>
+      <div data-testid="cell-frame-title"><span dir="auto" title="Rowers" data-p="names">Rowers</span></div>
+      <div data-testid="cell-frame-secondary"><span data-p="previews">Pim: oars are in</span></div></div></div></div></div>
+    <div role="listitem"><div role="gridcell" class="cell"><div>${av("5a9a68")}</div><div><span title="Idris Vale" data-p="names previews">Idris Vale</span><br><span title="See you" data-p="names previews">See you at the lighthouse</span></div></div></div>
+  </div></div>
+</div>
+<div id="main">
+  <header data-testid="conversation-header"><div role="button" data-testid="conversation-info-header" style="display:flex;gap:10px">${av("c0644b")}<div>
+    <div data-testid="conversation-info-header-chat-title-name"><span title="Orla Fenwick" data-p="names">Orla Fenwick</span></div>
+    <div data-testid="chat-subtitle"><span title="Ann, Bob" data-p="names">Ann, Bob</span></div></div></div>
+    <div role="button" title="Menu"><span data-ok>Menu</span></div><button title="Search"><svg width="10" height="10"><title>s</title></svg><span data-ok>Search</span></button></header>
+  <div id="log" data-testid="conversation-panel-messages">
+    <div role="row"><div><span data-p="messages">Ann added Bob</span></div></div>
+    ${msg(author + text("The kayak is in the wrong shed again. " + emoji), "in", `<div data-testid="group-chat-profile-picture">${av("4b7fc0")}</div>`)}
+    ${msg(quote + text("Then we paddle the shed."), "out")}
+    ${msg(author + `<div data-testid="image-thumb"><img class="pic" alt="" data-p="media" src="${SRC("d9a441")}"></div>` + text("Proof, before the tide."), "in", `<div>${svgAv}</div>`)}
+    ${msg(`<div data-testid="video-content" class="pic" data-p="media" style="background-image:url(&quot;${SRC("357")}&quot;)"></div>`)}
+    ${msg(`<div data-testid="document-thumb" title="Download lease.pdf"><span dir="auto" data-p="media">lease.pdf</span></div>`, "out")}
+    ${msg(`<div data-testid="vcard-msg">${av("888").replace("photos", "media")}<span dir="auto" data-p="media">Pim Contact</span></div>`)}
+    ${msg(`<div data-testid="link-preview-container"><img class="pic" alt="" data-p="media" src="${SRC("a3c")}"><span dir="auto" title="Boat for sale" data-p="media">Boat for sale</span></div>` + text("look at this"))}
+    ${msg(`<div data-testid="sticker-container"><canvas class="pic" data-p="media"></canvas></div>`)}
+    ${msg(`<div data-testid="poll"><span dir="auto" data-p="messages">Which pier?</span><div><span dir="auto" data-p="messages">North pier</span></div></div>`)}
+  </div>
+  <footer><button data-ok>Emoji</button><div data-testid="quoted-message-composer"><span dir="auto" data-p="messages">Replying to this</span></div>
+    <div data-testid="compose-box"><div data-p="composer">Message Orla</div><div data-testid="conversation-compose-box-input" contenteditable="true" role="textbox"><p><span data-p="composer">Draft: meet at the pier</span></p></div></div><button data-ok>Send</button></footer>
+</div>
+<div id="drawer" data-testid="drawer-right">
+  <div>${av("777")}</div><h2><span class="selectable-text" dir="auto" data-p="names">Orla Fenwick</span></h2>
+  <div data-testid="contact-info-subtitle" data-p="names">+00 000 0000</div>
+  <div data-testid="media-canvas"><div class="pic" data-p="media" style="background-image:url(&quot;${SRC("234")}&quot;)"></div></div>
+  <div role="listitem">${cell("Group Member", "About text", av("963"))}</div>
+  ${msg(text("A starred message"))}
+</div>
+<div id="dialog" role="dialog"><div role="listitem">${cell("Forward Target", "Hey there", av("396"))}</div><button data-ok>Cancel</button></div>
+<div id="viewer" data-testid="media-viewer-modal"><img class="pic" alt="" data-p="media" src="${SRC("639")}"></div>`;
+window.addMessage = (t) => log.insertAdjacentHTML("beforeend", msg(author + text(t)));
+</script>
+</body>
+</html>

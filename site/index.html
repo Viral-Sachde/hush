@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hush: blur WhatsApp Web until you hover</title>
+<meta name="description" content="A free, open source browser extension that blurs your chats on WhatsApp Web until you hover them. It collects nothing.">
+<meta name="theme-color" content="#0c4429">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hush. Let them look, it’s all a blur.">
+<meta property="og:description" content="Blurs WhatsApp Web until you hover. Open source, collects nothing.">
+<meta property="og:image" content="https://hush-chi-three.vercel.app/og.png">
+<meta property="og:url" content="https://hush-chi-three.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hero" id="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <header>
+    <a class="logo" href="#main"><img src="logo.svg" width="34" height="34" alt="">hush</a>
+    <nav><a href="#try">Try it</a><a href="#install">Install</a><a href="https://github.com/Viral-Sachde/hush">GitHub</a></nav>
+  </header>
+  <main id="main" class="open">
+    <h1>Let them look.<br>It’s all a blur.</h1>
+    <figure>
+      <canvas class="eye" data-open="1" role="img" aria-label="Engraving of an open eye"></canvas>
+      <figcaption>The train. The office. The seat behind you. Someone always reads along.</figcaption>
+    </figure>
+    <div class="say">
+      <p>Hush is a browser extension that blurs WhatsApp Web. Hover a message to read it. Move away and it blurs again.</p>
+      <a class="btn" href="#install">Install Hush</a>
+    </div>
+    <p class="note">Free and open source.<br>For Chrome and Firefox.</p>
+  </main>
+</div>
+
+<section class="paper" id="try"><div class="wrap try">
+  <div>
+    <h2>Go on,<br>read one.</h2>
+    <p>Hover, tap or tab to a message. This is how your own chats will look.</p>
+    <div class="controls">
+      <button class="sw" id="sw" type="button" role="switch" aria-checked="true"><i aria-hidden="true"></i>Hush</button>
+      <label class="range" for="blur">Blur <input id="blur" type="range" min="2" max="20" value="8"><output id="out" for="blur">8 px</output></label>
+    </div>
+  </div>
+  <div class="app" role="group" aria-label="Demo chat with invented people">
+    <div class="list">
+      <div class="row" tabindex="0"><span class="face h c1"></span><div><b class="h">Odette Marlow</b><small class="h">I said yes!!</small></div></div>
+      <div class="row" tabindex="0"><span class="face h c2"></span><div><b class="h">Uncle Bram</b><small class="h">Do not tell your mother</small></div></div>
+      <div class="row" tabindex="0"><span class="face h c3"></span><div><b class="h">Flat 9 group</b><small class="h">Who ate my leftovers?</small></div></div>
+      <div class="row" tabindex="0"><span class="face h c4"></span><div><b class="h">Ravi Penhale</b><small class="h">Interview went well</small></div></div>
+    </div>
+    <div class="chat">
+      <div class="who"><span class="h" tabindex="0">Odette Marlow</span></div>
+      <div class="msg"><div class="h" tabindex="0">Are you at your desk? Is anyone behind you?</div></div>
+      <div class="msg me"><div class="h" tabindex="0">Always. Go on.</div></div>
+      <div class="msg"><div class="h" tabindex="0">He proposed. On the ferry. I said yes!!</div></div>
+      <div class="msg me"><div class="h" tabindex="0">I am crying in an open plan office</div></div>
+      <div class="compose"><div class="h" tabindex="0">Telling nobody until you do</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="green"><div class="wrap">
+  <div class="top"><h2>Six things<br>it hides.</h2><p>Each has its own switch, so you can leave on only what you need.</p></div>
+  <ul class="specs">
+    <li tabindex="0"><b>Messages</b><span class="h">The spare key is under the blue pot</span></li>
+    <li tabindex="0"><b>Previews</b><span class="h mint">Do not tell your mother</span></li>
+    <li tabindex="0"><b>Names</b><span class="h sky">Ravi Penhale</span></li>
+    <li tabindex="0"><b>Photos</b><span class="faces h"><i class="face c1"></i><i class="face c2"></i><i class="face c3"></i></span></li>
+    <li tabindex="0"><b>Media</b><span class="pic h"></span></li>
+    <li tabindex="0"><b>What you type</b><span class="h sun">I think I’m going to quit</span></li>
+  </ul>
+</div></section>
+
+<section class="paper"><div class="wrap shut">
+  <canvas class="eye" data-open="0" role="img" aria-label="Engraving of a closed eye"></canvas>
+  <div>
+    <h2>We don’t<br>look either.</h2>
+    <dl>
+      <dt>Nothing is collected</dt><dd>Hush never stores or sends what is on your page. The extension makes no network requests.</dd>
+      <dt>Settings stay with you</dt><dd>Your blur level and switches are saved on your device only.</dd>
+      <dt>Only the sites you pick</dt><dd>It starts with WhatsApp Web. Switch it on for your email or any other site, and your browser asks you first, for that site alone.</dd>
+      <dt>You can check</dt><dd>All of the code is <a href="https://github.com/Viral-Sachde/hush">open on GitHub</a>.</dd>
+    </dl>
+  </div>
+</div></section>
+
+<section class="green" id="install"><div class="wrap inst">
+  <div><h2>Install it<br>from source.</h2>
+  <p>You need <a href="https://rustup.rs">Rust</a>. It turns a short list of site rules into plain CSS when you build. Your browser applies that CSS before the page paints, so chats start out blurred.</p></div>
+  <ol>
+    <li><b>Get it and build it</b><pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/Viral-Sachde/hush
+cd hush
+cargo run --release</code></pre></li>
+    <li><b>Chrome</b><p>Open <code>chrome://extensions</code>, turn on Developer mode, choose Load unpacked and pick <code>dist/chrome</code>.</p></li>
+    <li><b>Or Firefox</b><p>Open <code>about:debugging</code>, choose This Firefox, then Load Temporary Add-on, and pick <code>dist/firefox/manifest.json</code>. Firefox removes it when it closes.</p></li>
+    <li><b>Reload WhatsApp Web</b><p>Your chats come back blurred.</p></li>
+  </ol>
+</div></section>
+<footer class="green"><div class="wrap">
+  <div class="big" aria-hidden="true"><span>h</span><span>u</span><span>s</span><span>h</span></div>
+  <div class="foot"><p>Independent project. Not affiliated with WhatsApp or Meta.</p><p><a href="https://github.com/Viral-Sachde/hush">Source on GitHub</a></p></div>
+</div></footer>
+<script src="main.js"></script>
+</body>
+</html>
