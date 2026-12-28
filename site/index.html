@@ -43,6 +43,13 @@
   </main>
 </div>
 
+<section class="tally" id="tally" aria-label="Visits and downloads"><div class="wrap">
+  <div><b id="nLive">&nbsp;</b><span>here right now</span><div id="eyes" aria-hidden="true"></div></div>
+  <div><b id="nAll">&nbsp;</b><span id="lAll">visitors so far</span></div>
+  <div><b id="nGet">&nbsp;</b><span id="lGet">downloads</span></div>
+  <p>Real numbers, with each person counted once as best we can tell. No cookies, and we never store your address. <a href="https://github.com/Viral-Sachde/hush/blob/main/PRIVACY.md#this-website">How it works</a></p>
+</div></section>
+
 <section class="paper" id="try"><div class="wrap">
   <div class="head"><h2>Go on,<br>read one.</h2>
     <p>Hover, tap or tab to a message. Open another chat, write a reply, change the settings. It is all pretend, so nothing you type goes anywhere.</p></div>
@@ -114,11 +121,11 @@
 <section class="paper" id="privacy"><div class="wrap shut">
   <div class="collage">
     <canvas class="eye" data-open="0" role="img" aria-label="Engraving of a closed eye"></canvas>
-    <div class="receipt"><b>What Hush keeps</b>
+    <div class="receipt"><b>What the extension keeps</b>
       <dl><div><dt>Your messages</dt><dd>none</dd></div><div><dt>Names and photos</dt><dd>none</dd></div><div><dt>Accounts</dt><dd>none</dd></div><div><dt>Trackers</dt><dd>none</dd></div><div><dt>Network requests</dt><dd>none</dd></div><div><dt>Your settings</dt><dd>on your device</dd></div><div class="sum"><dt>Sent to us</dt><dd>nothing</dd></div></dl></div>
   </div>
   <div><h2>We don’t<br>look either.</h2>
-    <p>Hush hides your page without reading it. There is no server, no sign-up and nobody on the other end.</p>
+    <p>The extension hides your page without reading it. It has no server, no sign-up and nobody on the other end. This website counts visits and downloads, and that is all.</p>
     <p>It starts with access to WhatsApp Web only. Any other site needs your yes first, and switching it off gives the access back.</p>
     <p>You do not have to take our word for it. <a href="https://github.com/Viral-Sachde/hush">Read the code</a> or the <a href="https://github.com/Viral-Sachde/hush/blob/main/PRIVACY.md">privacy page</a>.</p></div>
 </div></section>
@@ -146,17 +153,21 @@ select = [
 </div></section>
 
 <section class="paper" id="install"><div class="wrap">
-  <div class="head"><h2>Install it<br>in three steps.</h2><p>Hush is not in the browser stores yet, so for now you build it yourself. You need Git and <a href="https://rustup.rs">Rust</a>.</p></div>
+  <div class="head"><h2>Install it<br>in three steps.</h2><p>Hush is not in the browser stores yet, so you add it by hand. It takes a minute and no coding.</p></div>
   <div class="pick" role="group" aria-label="Your browser"><button type="button" aria-pressed="true" data-b="chrome">Chrome</button><button type="button" aria-pressed="false" data-b="firefox">Firefox</button></div>
   <ol class="cards">
-    <li><span>1</span><h3>Build it</h3><div class="cmd"><pre tabindex="0"><code id="cmd">git clone https://github.com/Viral-Sachde/hush
-cd hush
-cargo run --release</code></pre><button type="button" id="copy">Copy</button></div></li>
+    <li><span>1</span><h3>Download it</h3>
+      <div data-for="chrome"><a class="btn get" href="/api/download?browser=chrome" rel="nofollow">Download for Chrome</a><p>Then unzip the file. Keep the folder somewhere safe, because Chrome runs Hush from there.</p></div>
+      <div data-for="firefox" hidden><a class="btn get" href="/api/download?browser=firefox" rel="nofollow">Download for Firefox</a><p>Leave the file zipped. Firefox opens it as it is.</p></div></li>
     <li><span>2</span><h3>Load it</h3>
-      <p data-for="chrome">Open <code>chrome://extensions</code>, turn on Developer mode, choose Load unpacked and pick the folder <code>dist/chrome</code>.</p>
-      <p data-for="firefox" hidden>Open <code>about:debugging</code>, choose This Firefox, then Load Temporary Add-on, and pick <code>dist/firefox/manifest.json</code>. Firefox removes it when it closes.</p></li>
+      <p data-for="chrome">Open <code>chrome://extensions</code>, turn on Developer mode, choose Load unpacked and pick the <code>hush-chrome</code> folder.</p>
+      <p data-for="firefox" hidden>Open <code>about:debugging</code>, choose This Firefox, then Load Temporary Add-on, and pick the zip file. Firefox removes it when it closes.</p></li>
     <li><span>3</span><h3>Reload WhatsApp Web</h3><p>Your chats come back blurred. Click the Hush button in the toolbar to change anything.</p></li>
   </ol>
+  <details class="src"><summary>Rather build it yourself?</summary><p>You need Git and <a href="https://rustup.rs">Rust</a>. The result is in <code>dist/chrome</code> and <code>dist/firefox</code>.</p>
+    <div class="cmd"><pre tabindex="0"><code id="cmd">git clone https://github.com/Viral-Sachde/hush
+cd hush
+cargo run --release</code></pre><button type="button" id="copy">Copy</button></div></details>
 </div></section>
 
 <section class="paper line-top" id="questions"><div class="wrap duo faq">

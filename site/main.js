@@ -404,6 +404,23 @@ $('allow').addEventListener('click', () => { sites[open].on = true; site(open); 
 $('deny').addEventListener('click', () => { ask.hidden = true; siteOn.focus({ preventScroll: true }); });
 site(0);
 
+// Real counts. Automated browsers may read them but are not counted.
+const strip = $('tally'), few = n => n === 1;
+const showCounts = c => {
+  strip.hidden = false;
+  $('nLive').textContent = Math.max(1, c.live).toLocaleString(); $('nAll').textContent = c.visitors.toLocaleString(); $('nGet').textContent = c.downloads.toLocaleString();
+  $('lAll').textContent = few(c.visitors) ? 'visitor so far' : 'visitors so far'; $('lGet').textContent = few(c.downloads) ? 'download' : 'downloads';
+  const n = Math.min(12, Math.max(1, c.live)); if ($('eyes').children.length !== n) $('eyes').replaceChildren(...Array.from({ length: n }, (_, i) => { const e = el('i'); e.style.setProperty('--d', -i * 1.37 + 's'); return e; }));
+};
+let known = false;
+const count = async () => {
+  if (document.hidden) return;
+  try { const r = await fetch('/api/count', { method: navigator.webdriver ? 'GET' : 'POST' }); if (!r.ok) throw 0; showCounts(await r.json()); known = true; }
+  catch { if (!known) strip.hidden = true; }
+};
+count(); setInterval(count, 30000); document.addEventListener('visibilitychange', count);
+document.querySelectorAll('.get').forEach(a => a.addEventListener('click', () => setTimeout(count, 3000)));
+
 // Install
 const picks = [...document.querySelectorAll('.pick button')];
 const pickBrowser = b => { picks.forEach(p => p.setAttribute('aria-pressed', p.dataset.b === b)); document.querySelectorAll('[data-for]').forEach(p => { p.hidden = p.dataset.for !== b; }); };

@@ -1,0 +1,7 @@
+{
+  "name": "hush-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "redis": "5.8.2" }
+}
