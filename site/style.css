@@ -29,7 +29,7 @@ nav a{text-decoration:none;padding:.6rem 0}nav a:hover{text-decoration:underline
 .open{flex:1;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:clamp(1.2rem,3.4vh,2.8rem) 2rem;padding-bottom:2rem}
 h1{grid-column:1/-1;margin-top:.12em}
 figure{grid-column:1/-1;display:flex;gap:1.6rem;margin-left:clamp(0rem,6.5vw,7rem);align-items:flex-start}
-.eye{display:block;background:var(--blue);aspect-ratio:6/7}
+.eye{display:block;background:url(eye-open.webp) center/cover var(--blue);aspect-ratio:6/7}
 figure .eye{height:clamp(15rem,37vh,27rem)}
 figcaption{font:400 .82rem/1.65 var(--mono);text-transform:uppercase;letter-spacing:.04em;max-width:15.5rem;padding-top:.9rem}
 .say{max-width:27rem;font-size:1.15rem;line-height:1.42}
@@ -77,7 +77,7 @@ output{font-family:var(--mono);font-size:.95rem;min-width:3.4rem}
 .pic{width:min(15rem,100%);height:5.4rem;background:radial-gradient(circle at 74% 34%,#f3d84b 0 13%,transparent 14%),linear-gradient(168deg,transparent 58%,#1b8f4c 59%),linear-gradient(#1c4db0,#b9d4ee)}
 
 .shut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(2.5rem,7vw,7rem);align-items:center}
-.shut .eye{width:100%}
+.shut .eye{width:100%;background-image:url(eye-shut.webp)}
 dl{margin-top:clamp(2rem,4vw,3.2rem)}
 dt{font-weight:600;font-size:1.15rem;color:var(--blue)}
 dd{margin:.2rem 0 1.4rem;max-width:33rem}
