@@ -5,7 +5,7 @@
 --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--green);color:var(--cream);font:1.0625rem/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:url(noise.svg) var(--green);color:var(--cream);font:1.0625rem/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,p,figure,dl,dd{margin:0}
 h1,h2,.specs span,.big{font-family:Newsreader,Georgia,serif;font-weight:300;letter-spacing:-.045em;line-height:.93}
 h1{font-size:clamp(3.1rem,min(8.4vw,14.5vh),8.6rem)}
@@ -15,7 +15,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .paper :focus-visible{outline-color:var(--blue)}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--cream);color:var(--ink);padding:.5rem 1rem;z-index:5}
 .wrap{padding-inline:var(--pad);max-width:1600px;margin-inline:auto}
-.green,.hero{background:url(noise.svg) var(--green)}
+
 .paper{background:url(noise.svg) var(--paper);color:var(--ink)}
 section{padding-block:clamp(4rem,9vw,8.5rem)}
 
@@ -92,7 +92,7 @@ p code{color:var(--mint)}
 pre{margin:.9rem 0 .2rem;background:#072e1b;padding:1.1rem 1.3rem;overflow-x:auto;line-height:1.75}
 pre code{overflow-wrap:normal}
 
-footer{overflow:hidden}
+
 .big{font-size:clamp(8rem,37vw,38rem);line-height:.78;letter-spacing:-.06em;display:flex;justify-content:space-between;padding-block:.16em .07em}
 .big span:nth-child(2){filter:blur(.012em);color:var(--mint)}.big span:nth-child(3){filter:blur(.03em);color:var(--sky)}.big span:nth-child(4){filter:blur(.065em);color:var(--sun)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;padding:1.6rem 0 2.2rem;border-top:1px solid #f4f3ea55}
