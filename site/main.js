@@ -429,6 +429,6 @@ if (!still.matches) {
 }
 
 const start = () => { build(); art(); eyes.forEach(e => e.draw()); wake(); };
-new ResizeObserver(() => { if (hero.clientWidth !== W || hero.clientHeight !== H) { aim = null; start(); } else eyes.forEach(e => e.draw()); }).observe(hero);
-document.fonts.load('16px "DM Mono"').then(start, start);
+new ResizeObserver(() => { if (!W) return; if (hero.clientWidth !== W || hero.clientHeight !== H) { aim = null; start(); } else eyes.forEach(e => e.draw()); }).observe(hero);
+Promise.all(['16px "DM Mono"', '600 16px "Hanken Grotesk"'].map(f => document.fonts.load(f))).then(start, start);
 }
